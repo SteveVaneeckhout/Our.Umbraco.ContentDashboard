@@ -7,6 +7,23 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [18.0.1]
+
+### Security
+
+- The API now enforces what the dashboard's UI already showed: only administrators can list another
+  user's pages or schedules, list the owners (with their email addresses), or move pages they do not
+  own. Before, any user with Content section access could do all of that by calling the API
+  directly - including taking over anyone's pages.
+
+### Fixed
+
+- *My Content* no longer lists pages in the recycle bin, so its total matches the *Ownership* count.
+- Transferring to or from an unknown user is a `400` instead of a `500`.
+- *Scheduled* pages through schedules with the same date in a stable order.
+- Handing over every page on the last page no longer leaves an empty page behind, and a slow response
+  can no longer overwrite a newer one when paging, sorting or filtering quickly.
+
 ## [18.0.0] - 2026-09-25
 
 Versioning now follows the Umbraco major: 18.x targets Umbraco 18, and a 17.x line on the

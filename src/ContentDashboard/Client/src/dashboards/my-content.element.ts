@@ -45,6 +45,8 @@ export class ContentDashboardMyContentElement extends UmbLitElement {
 
   #notificationContext?: typeof UMB_NOTIFICATION_CONTEXT.TYPE;
   #userPicker;
+  /** Counts document requests, so a slow response never overwrites a newer one. */
+  #request = 0;
 
   constructor() {
     super();
@@ -72,9 +74,10 @@ export class ContentDashboardMyContentElement extends UmbLitElement {
     });
   }
 
-  async #loadDocuments() {
+  async #loadDocuments(): Promise<void> {
     if (!this._ownerUnique) return;
 
+    const request = ++this.#request;
     this._loading = true;
 
     const { data } = await tryExecute(
@@ -90,6 +93,16 @@ export class ContentDashboardMyContentElement extends UmbLitElement {
       }),
       { disableNotifications: false },
     );
+
+    // A newer request (another page, sort or owner) has started since; its answer wins.
+    if (request !== this.#request) return;
+
+    // Handing over every page on the last page leaves it empty: step back to the new last page.
+    const lastPage = Math.max(1, Math.ceil((data?.total ?? 0) / PAGE_SIZE));
+    if (data && this._page > lastPage) {
+      this._page = lastPage;
+      return this.#loadDocuments();
+    }
 
     this._documents = data?.items ?? [];
     this._total = data?.total ?? 0;
