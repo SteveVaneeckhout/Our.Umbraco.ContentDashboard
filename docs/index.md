@@ -18,10 +18,11 @@ deliberately do not stamp the last-edited date.
 dotnet add package Our.Umbraco.ContentDashboard
 ```
 
-Requires Umbraco 18 and .NET 10. On the **Umbraco 17 LTS**, install the 17.x line instead - the
-package major follows the Umbraco major:
+Requires Umbraco 19 and .NET 11. On **Umbraco 18** or the **Umbraco 17 LTS**, install that line
+instead - the package major follows the Umbraco major:
 
 ```bash
+dotnet add package Our.Umbraco.ContentDashboard --version "18.*"
 dotnet add package Our.Umbraco.ContentDashboard --version "17.*"
 ```
 
