@@ -176,8 +176,8 @@ pointing at your controller.
 ## The fixture
 
 67 documents, all created by the unattended admin, so *My Content* is populated on a fresh
-clone. Two deliberate future schedules keep *Scheduled* non-empty: **Acrobat** publishes 2026-12-01,
-**Alton Towers** unpublishes 2026-11-15.
+clone. Two deliberate future schedules keep *Scheduled* non-empty: **Acrobat** publishes 2036-12-01,
+**Alton Towers** unpublishes 2036-11-15.
 
 `src/Cms/uSync/v19` was re-exported from scratch, so it contains no delete tombstones and matches the
 database exactly. A plain uSync Export **adds and updates files but never removes stale ones**, which

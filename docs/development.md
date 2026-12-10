@@ -56,8 +56,8 @@ Open the **Content** section: the *My Content*, *Scheduled* and *Ownership* tabs
 
 The demo content is a theme-park site, "Coaster World": 67 documents, all created by the
 unattended admin user, so the *My Content* tab has something in it immediately. Two deliberate
-future schedules keep the *Scheduled* tab non-empty — **Acrobat** publishes on 2026-12-01 and
-**Alton Towers** unpublishes on 2026-11-15. Clear them from each page's publish flyout when they
+future schedules keep the *Scheduled* tab non-empty — **Acrobat** publishes on 2036-12-01 and
+**Alton Towers** unpublishes on 2036-11-15. Clear them from each page's publish flyout when they
 stop being useful.
 
 ## Three optional steps
