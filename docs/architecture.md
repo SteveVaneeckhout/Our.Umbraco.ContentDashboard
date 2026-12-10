@@ -51,18 +51,20 @@ is served at `/App_Plugins/ContentDashboard/umbraco-package.json`, where Umbraco
 
 ## API
 
-All routes are under `/umbraco/contentdashboard/api/v1/` and require Content section access.
+All routes are under `/umbraco/contentdashboard/api/v1/` and require Content section access. The
+API enforces the same split as the UI: anyone works with their own pages, and only administrators
+see or move anyone else's.
 
 | Route | Purpose |
 | --- | --- |
-| `GET documents` | `ownerId`, `skip`, `take`, `orderBy` (`Name`/`UpdateDate`), `direction` |
-| `GET scheduled` | `ownerId`, `allOwners`, `skip`, `take` |
-| `GET owners` | every user owning ≥1 document, with counts |
-| `POST transfer` | `{ documentIds, newOwnerId }` |
+| `GET documents` | `ownerId`, `skip`, `take`, `orderBy` (`Name`/`UpdateDate`), `direction`. Another user's `ownerId`: **administrators only** |
+| `GET scheduled` | `ownerId`, `allOwners`, `skip`, `take`. Another user's `ownerId`, or `allOwners`: **administrators only** |
+| `GET owners` | every user owning ≥1 document, with counts and email — **administrators only** |
+| `POST transfer` | `{ documentIds, newOwnerId }`. Non-administrators can only move documents they own |
 | `POST transfer-all` | `{ fromUserId, toUserId }` — **administrators only** |
 
-`ownerId` defaults to the calling user. Browsable at `/umbraco/swagger` (document
-`contentdashboard`).
+`ownerId` defaults to the calling user. A refused request is a `403`, and an unknown user in a
+transfer a `400`. Browsable at `/umbraco/swagger` (document `contentdashboard`).
 
 ## Working on the client
 

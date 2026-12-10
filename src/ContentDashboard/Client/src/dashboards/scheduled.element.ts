@@ -26,6 +26,9 @@ export class ContentDashboardScheduledElement extends UmbLitElement {
   @state() private _isAdmin = false;
   @state() private _owners: Array<ContentOwnerResponseModel> = [];
 
+  /** Counts schedule requests, so a slow response never overwrites a newer one. */
+  #request = 0;
+
   constructor() {
     super();
 
@@ -45,9 +48,10 @@ export class ContentDashboardScheduledElement extends UmbLitElement {
     });
   }
 
-  async #loadSchedules() {
+  async #loadSchedules(): Promise<void> {
     if (!this._ownerFilter) return;
 
+    const request = ++this.#request;
     this._loading = true;
 
     const allOwners = this._ownerFilter === ALL_OWNERS;
@@ -63,6 +67,16 @@ export class ContentDashboardScheduledElement extends UmbLitElement {
       }),
       { disableNotifications: false },
     );
+
+    // A newer request (another page or owner) has started since; its answer wins.
+    if (request !== this.#request) return;
+
+    // Schedules drop off once they run, which can leave the current page past the end.
+    const lastPage = Math.max(1, Math.ceil((data?.total ?? 0) / PAGE_SIZE));
+    if (data && this._page > lastPage) {
+      this._page = lastPage;
+      return this.#loadSchedules();
+    }
 
     this._schedules = data?.items ?? [];
     this._total = data?.total ?? 0;

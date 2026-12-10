@@ -69,11 +69,13 @@ public sealed class ContentOwnershipService : IContentOwnershipService
         int ownerId = ownerIdAttempt.Result;
         (long pageIndex, int pageSize) = ToPaging(skip, take);
 
-        // CreatorId is mapped to NodeDto.UserId by Umbraco's ContentMapper, so this filter - and the
-        // Name/UpdateDate ordering below - are applied in SQL rather than in memory.
-        IQuery<IContent> filter = _scopeProvider.CreateQuery<IContent>().Where(x => x.CreatorId == ownerId);
+        // CreatorId and Trashed are mapped to NodeDto columns by Umbraco's ContentMapper, so this filter -
+        // and the Name/UpdateDate ordering below - are applied in SQL rather than in memory. Trashed has
+        // to be filtered explicitly: for the content root, GetPagedDescendants applies no path filter at
+        // all, so the recycle bin would be included.
+        IQuery<IContent> filter = _scopeProvider.CreateQuery<IContent>()
+            .Where(x => x.CreatorId == ownerId && x.Trashed == false);
 
-        // Descendants of the content root exclude the recycle bin, which lives under a different root.
         IEnumerable<IContent> documents = _contentService.GetPagedDescendants(
             UmbConstants.System.Root,
             pageIndex,
@@ -129,7 +131,8 @@ public sealed class ContentOwnershipService : IContentOwnershipService
 
             // Umbraco's own GetContentForRelease/GetContentForExpiration return *overdue* schedules for the
             // background publishing job, so they cannot answer "what is coming up" - hence the direct query.
-            // umbracoNode.text already holds the node name, so no content-version join is needed.
+            // umbracoNode.text already holds the node name, so no content-version join is needed. The
+            // schedule id breaks ties between equal dates, so paging is stable.
             var sql = $"""
                        SELECT n.{syntax.GetQuotedColumnName("uniqueId")} AS DocumentKey,
                               n.{syntax.GetQuotedColumnName("text")} AS Name,
@@ -143,7 +146,7 @@ public sealed class ContentOwnershipService : IContentOwnershipService
                          AND n.{syntax.GetQuotedColumnName("trashed")} = @1
                          AND s.{syntax.GetQuotedColumnName("date")} > @2
                        {ownerClause}
-                       ORDER BY s.{syntax.GetQuotedColumnName("date")} ASC
+                       ORDER BY s.{syntax.GetQuotedColumnName("date")} ASC, s.{syntax.GetQuotedColumnName("id")} ASC
                        """;
 
             page = scope.Database.Page<ScheduledDocumentDto>(
