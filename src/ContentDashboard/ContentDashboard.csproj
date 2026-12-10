@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <StaticWebAssetBasePath>/</StaticWebAssetBasePath>
@@ -13,7 +13,7 @@
     <Product>Content Dashboard for Umbraco</Product>
     <Title>Content Dashboard for Umbraco</Title>
     <Description>Three Content-section dashboards for Umbraco 18 that show a team of editors who owns which pages. My Content lists everything you own with its publish status and how long since it was touched, Scheduled lists your pending publish and unpublish dates, and an administrators-only Ownership tab hands over everything a departing editor owned in one click. Ownership is Umbraco's built-in creator field, so transfers show up in the standard UI - and they deliberately avoid stamping UpdateDate, so a transfer never makes a page look freshly edited.</Description>
-    <PackageTags>umbraco umbraco-marketplace umbraco-package umbraco-18 backoffice dashboard content editors ownership scheduling</PackageTags>
+    <PackageTags>umbraco umbraco-marketplace umbraco-package umbraco-19 backoffice dashboard content editors ownership scheduling</PackageTags>
     <PackageIcon>icon.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
@@ -23,10 +23,10 @@
 
   <!-- Per-project - with versions -->
   <ItemGroup>
-    <PackageReference Include="Umbraco.Cms.Api.Common" Version="[18.2.0,19.0.0)" />
-    <PackageReference Include="Umbraco.Cms.Api.Management" Version="[18.2.0,19.0.0)" />
-    <PackageReference Include="Umbraco.Cms.Web.Common" Version="[18.2.0,19.0.0)" />
-    <PackageReference Include="Umbraco.Cms.Web.Website" Version="[18.2.0,19.0.0)" />
+    <PackageReference Include="Umbraco.Cms.Api.Common" Version="[19.0.0,20.0.0)" />
+    <PackageReference Include="Umbraco.Cms.Api.Management" Version="[19.0.0,20.0.0)" />
+    <PackageReference Include="Umbraco.Cms.Web.Common" Version="[19.0.0,20.0.0)" />
+    <PackageReference Include="Umbraco.Cms.Web.Website" Version="[19.0.0,20.0.0)" />
 
     <!--
       Microsoft.AspNetCore.OpenApi is available transitively from the Umbraco packages above, but we
@@ -41,7 +41,7 @@
       their types directly - only Microsoft.AspNetCore.OpenApi / Microsoft.OpenApi types are
       referenced in the composer.
     -->
-    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.12" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.1" />
   </ItemGroup>
 
   <ItemGroup>
