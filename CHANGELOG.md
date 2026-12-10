@@ -7,7 +7,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-## [17.0.1]
+## [17.0.1] - 2026-12-10
 
 ### Security
 
