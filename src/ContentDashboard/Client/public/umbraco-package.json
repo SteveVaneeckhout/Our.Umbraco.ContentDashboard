@@ -1,7 +1,7 @@
 {
   "id": "ContentDashboard",
   "name": "ContentDashboard",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "allowTelemetry": true,
   "extensions": [
     {
