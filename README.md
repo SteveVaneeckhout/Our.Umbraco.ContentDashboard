@@ -83,9 +83,10 @@ Every transfer is written to the Umbraco audit log.
 
 ## Localization
 
-The whole UI is localized and ships with English and Dutch. Adding a language is one TypeScript
-file: see [docs/architecture.md](https://github.com/SteveVaneeckhout/Our.Umbraco.ContentDashboard/blob/v17/main/docs/architecture.md#translating). Dates and counts follow the
-*backoffice* language, not the browser's.
+The whole UI is localized and ships with English, Danish, Dutch, French, German, Italian, Norwegian
+(Bokmål), Polish, Spanish and Swedish. Adding a language is one TypeScript file: see
+[docs/architecture.md](https://github.com/SteveVaneeckhout/Our.Umbraco.ContentDashboard/blob/v17/main/docs/architecture.md#translating).
+Dates and counts follow the *backoffice* language, not the browser's.
 
 ## Documentation
 
