@@ -2,7 +2,7 @@
 
 [![NuGet](https://img.shields.io/nuget/v/Our.Umbraco.ContentDashboard?logo=nuget)](https://www.nuget.org/packages/Our.Umbraco.ContentDashboard)
 [![Downloads](https://img.shields.io/nuget/dt/Our.Umbraco.ContentDashboard?logo=nuget)](https://www.nuget.org/packages/Our.Umbraco.ContentDashboard)
-[![Umbraco 18](https://img.shields.io/badge/Umbraco-18-3544B1?logo=umbraco)](https://umbraco.com)
+[![Umbraco 19](https://img.shields.io/badge/Umbraco-19-3544B1?logo=umbraco)](https://umbraco.com)
 [![MIT](https://img.shields.io/badge/license-MIT-green)](https://github.com/SteveVaneeckhout/Our.Umbraco.ContentDashboard/blob/main/LICENSE)
 
 **Who is responsible for which pages, and what is about to change.**
