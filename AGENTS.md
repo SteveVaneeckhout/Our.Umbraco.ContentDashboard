@@ -45,10 +45,13 @@ Inside `src/ContentDashboard/`:
 ```
   Composers/    DI registration and the package's OpenAPI document
   Controllers/  the backoffice API
-  Services/     ContentOwnershipService - every read and write
+  Services/     ContentOwnershipService - ownership reads and writes;
+                ContentPinService - each user's pinned pages (umbracoUserData)
+  NotificationHandlers/  removes pins when a page is deleted for good
   ViewModels/   request/response models
   Client/       TypeScript + Vite source for the backoffice UI
     src/lang/   the UI dictionaries, one file per language
+    src/pins/   the pins global context, the is-pinned condition and the Pin/Unpin document actions
   wwwroot/      Vite output, served at /App_Plugins/ContentDashboard (generated, NOT committed)
 ```
 
@@ -175,7 +178,15 @@ pointing at your controller.
   `umb-collection` contains a router that fires exactly that event while initialising. A plain
   `umbOpenModal` picker visibly flashes and closes. Use `UmbModalRouteRegistrationController` - see
   `registerUserPicker` in `Client/src/dashboards/shared.ts`. Corollary: never open a confirm modal
-  from a picker's `onSubmit`; confirm first, then pick.
+  from a picker's `onSubmit`; confirm first, then pick. Core's document create-options dialog (the
+  pinned pages' *Create child*) has no router inside, so a plain `umbOpenModal` is fine there -
+  verified in the browser.
+- **Pins live in `umbracoUserData`** (`IUserDataService`, group `ContentDashboard.Pin`, identifier =
+  document key): per user, no migration, present in Umbraco 17-19. The read re-checks Browse
+  permission every time, because start nodes change after a page was pinned.
+- **An entity action's host goes away when its menu closes.** Resolve every context an action needs
+  *before* the action's real work; a `getContext` asked for afterwards may never resolve. That is
+  how the pin notification once silently failed to appear.
 
 ## The fixture
 
@@ -205,7 +216,25 @@ ordinary selectors work against the backoffice. Log in at `#username-input` (typ
 For server-side checks, get a token with the `.env` client credentials against
 `POST /umbraco/management/api/v1/security/back-office/token` (`grant_type=client_credentials`).
 **A fresh clone has no API user** - uSync does not export users, so create one in the backoffice
-first.
+first. It can be scripted: log in with Playwright as the admin and call the Management API from the
+page with `fetch(..., { credentials: "include" })` - the session cookie authenticates it.
+`POST /user` with `kind: "Api"`, then `POST /user/{id}/client-credentials` with a `clientId` that
+starts `umbraco-back-office-`.
+
+- The newest `playwright` package may want a newer browser build than the shared folder holds. Pass
+  `executablePath` to an installed `chromium-*/chrome-win64/chrome.exe` instead of downloading.
+- **Creating, trashing or deleting content and media writes uSync files** into `src/Cms/uSync/v18`
+  (delete tombstones included). Check `git status` after a test run and remove what the test made.
+  Ownership transfers and pins do not trigger this.
+- On Umbraco 18.4.0 here, a user whose backoffice language is **`nb-NO` cannot finish logging
+  in**: the app lands back on the login page with no error. It fails before a single asset of this
+  package is requested, so it is core, not ours. Every other shipped language, Swedish included,
+  logs in fine. (On Umbraco 19.0.0, `sv-SE` fails the same way.)
+- **Scripted Management API calls from the page need `Authorization: Bearer [redacted]`.** The
+  access token lives in an HttpOnly cookie, and Umbraco 18 only reads it when the request carries
+  that placeholder header, as the backoffice's own requests do. Without it,
+  `fetch(..., { credentials: "include" })` gets a 401. The token endpoint answering 400 a couple of
+  times right after login is core too, and the backoffice recovers by itself.
 
 For database assertions the site runs on SQLite and there is no `sqlite3` CLI on this machine. Use a
 file-based C# script - `dotnet run q.cs` with `#:package Microsoft.Data.Sqlite@10.0.10` on the first

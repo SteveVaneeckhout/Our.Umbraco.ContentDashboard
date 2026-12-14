@@ -49,6 +49,31 @@ const nl: Translation<ContentDashboardLocalizations> = {
     statusPublished: "Gepubliceerd",
   },
 
+  contentDashboardPins: {
+    pin: "Vastmaken aan Mijn inhoud",
+    unpin: "Losmaken van Mijn inhoud",
+
+    headline: "Vastgemaakt",
+    description: "Pagina's waar je steeds naar terugkeert. Maak elke pagina vast via het actiemenu.",
+    createChild: "Onderliggende pagina maken",
+
+    pinnedMessage: "Vastgemaakt aan Mijn inhoud.",
+    unpinnedMessage: "Losgemaakt van Mijn inhoud.",
+
+    pinSelected: "Vastmaken",
+    unpinSelected: "Losmaken",
+    pinnedSelectedMessage: (count: number) =>
+      count === 1 ? "1 pagina vastgemaakt." : `${count} pagina's vastgemaakt.`,
+    unpinnedSelectedMessage: (count: number) =>
+      count === 1 ? "1 pagina losgemaakt." : `${count} pagina's losgemaakt.`,
+    limitReachedMessage: (count: number, max: number) =>
+      count === 1
+        ? `1 pagina is niet vastgemaakt: je kunt maximaal ${max} pagina's vastmaken.`
+        : `${count} pagina's zijn niet vastgemaakt: je kunt maximaal ${max} pagina's vastmaken.`,
+    notPinnedMessage: (count: number) =>
+      count === 1 ? "1 pagina kon niet worden vastgemaakt." : `${count} pagina's konden niet worden vastgemaakt.`,
+  },
+
   contentDashboardScheduled: {
     label: "Ingepland",
     description: "Geplande publicatie- en depublicatiedatums, eerstvolgende eerst",

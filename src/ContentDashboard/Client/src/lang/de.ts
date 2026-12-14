@@ -49,6 +49,29 @@ const de: Translation<ContentDashboardLocalizations> = {
     statusPublished: "Veröffentlicht",
   },
 
+  contentDashboardPins: {
+    pin: "An Meine Inhalte anheften",
+    unpin: "Von Meine Inhalte lösen",
+
+    headline: "Angeheftet",
+    description: "Seiten, zu denen Sie immer wieder zurückkehren. Heften Sie jede Seite über ihr Aktionsmenü an.",
+    createChild: "Unterseite erstellen",
+
+    pinnedMessage: "An Meine Inhalte angeheftet.",
+    unpinnedMessage: "Von Meine Inhalte gelöst.",
+
+    pinSelected: "Anheften",
+    unpinSelected: "Lösen",
+    pinnedSelectedMessage: (count: number) => (count === 1 ? "1 Seite angeheftet." : `${count} Seiten angeheftet.`),
+    unpinnedSelectedMessage: (count: number) => (count === 1 ? "1 Seite gelöst." : `${count} Seiten gelöst.`),
+    limitReachedMessage: (count: number, max: number) =>
+      count === 1
+        ? `1 Seite wurde nicht angeheftet: Sie können höchstens ${max} Seiten anheften.`
+        : `${count} Seiten wurden nicht angeheftet: Sie können höchstens ${max} Seiten anheften.`,
+    notPinnedMessage: (count: number) =>
+      count === 1 ? "1 Seite konnte nicht angeheftet werden." : `${count} Seiten konnten nicht angeheftet werden.`,
+  },
+
   contentDashboardScheduled: {
     label: "Geplant",
     description: "Anstehende Veröffentlichungen und Zurücknahmen, nächste zuerst",

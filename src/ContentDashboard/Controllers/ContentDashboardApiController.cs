@@ -15,7 +15,8 @@ using Umbraco.Cms.Web.Common.Authorization;
 namespace Our.Umbraco.ContentDashboard.Controllers;
 
 /// <summary>
-///     Backs the Content Dashboard: who owns which pages, what is scheduled, and reassigning ownership.
+///     Backs the Content Dashboard: who owns which pages, what is scheduled, reassigning ownership, and the
+///     pages each user has pinned.
 /// </summary>
 /// <remarks>
 ///     Anyone with Content section access works with their own pages. Looking at someone else's pages,
@@ -31,6 +32,7 @@ public class ContentDashboardApiController : ContentDashboardApiControllerBase
     private readonly IAuthorizationService _authorizationService;
     private readonly IBackOfficeSecurityAccessor _backOfficeSecurityAccessor;
     private readonly IContentOwnershipService _contentOwnershipService;
+    private readonly IContentPinService _contentPinService;
     private readonly IEntityService _entityService;
     private readonly IUserIdKeyResolver _userIdKeyResolver;
 
@@ -38,12 +40,14 @@ public class ContentDashboardApiController : ContentDashboardApiControllerBase
         IAuthorizationService authorizationService,
         IBackOfficeSecurityAccessor backOfficeSecurityAccessor,
         IContentOwnershipService contentOwnershipService,
+        IContentPinService contentPinService,
         IEntityService entityService,
         IUserIdKeyResolver userIdKeyResolver)
     {
         _authorizationService = authorizationService;
         _backOfficeSecurityAccessor = backOfficeSecurityAccessor;
         _contentOwnershipService = contentOwnershipService;
+        _contentPinService = contentPinService;
         _entityService = entityService;
         _userIdKeyResolver = userIdKeyResolver;
     }
@@ -198,6 +202,69 @@ public class ContentDashboardApiController : ContentDashboardApiControllerBase
             currentUser.Key);
 
         return new TransferOwnershipResponseModel { AffectedCount = affected };
+    }
+
+    /// <summary>
+    ///     Lists the pages the current user has pinned, sorted by name. Only the caller's own pins: there is
+    ///     no way to read anyone else's, administrators included.
+    /// </summary>
+    [HttpGet("pins")]
+    [ProducesResponseType<IEnumerable<PinnedDocumentResponseModel>>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<IEnumerable<PinnedDocumentResponseModel>>> Pins()
+    {
+        IUser? currentUser = CurrentUser();
+        if (currentUser is null)
+        {
+            return Unauthorized();
+        }
+
+        return Ok(await _contentPinService.GetPinnedAsync(currentUser));
+    }
+
+    /// <summary>
+    ///     Pins a page for the current user. Any page the user may browse can be pinned, whoever owns it.
+    ///     Pinning a page that is already pinned changes nothing.
+    /// </summary>
+    [HttpPut("pins/{documentId:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Pin(Guid documentId)
+    {
+        IUser? currentUser = CurrentUser();
+        if (currentUser is null)
+        {
+            return Unauthorized();
+        }
+
+        return await _contentPinService.PinAsync(currentUser, documentId) switch
+        {
+            PinOperationStatus.Success => NoContent(),
+            PinOperationStatus.NotFound => NotFound(),
+            PinOperationStatus.Forbidden => Problem(
+                statusCode: StatusCodes.Status403Forbidden,
+                title: "You do not have access to this page."),
+            PinOperationStatus.LimitReached => BadRequest(
+                $"At most {IContentPinService.MaxPins} pages can be pinned."),
+            _ => throw new InvalidOperationException("Unknown pin status."),
+        };
+    }
+
+    /// <summary>
+    ///     Unpins a page for the current user. Unpinning a page that is not pinned changes nothing.
+    /// </summary>
+    [HttpDelete("pins/{documentId:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> Unpin(Guid documentId)
+    {
+        IUser? currentUser = CurrentUser();
+        if (currentUser is null)
+        {
+            return Unauthorized();
+        }
+
+        await _contentPinService.UnpinAsync(currentUser, documentId);
+        return NoContent();
     }
 
     private static int ClampTake(int take) => take switch
