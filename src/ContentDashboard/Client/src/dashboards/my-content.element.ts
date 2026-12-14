@@ -3,8 +3,12 @@ import type {
   ContentOwnerResponseModel,
   OwnedDocumentResponseModel,
   OwnedDocumentSortField,
+  PinnedDocumentResponseModel,
   SortDirection,
 } from "../api/index.js";
+import { CONTENT_DASHBOARD_MAX_PINS } from "../pins/constants.js";
+import { CONTENT_DASHBOARD_PINS_CONTEXT } from "../pins/pins.context-token.js";
+import type { ContentDashboardPinsContext } from "../pins/pins.context.js";
 import { formatAbsolute, formatRelative } from "../utils/format.js";
 import { PAGE_SIZE, registerUserPicker, sharedDashboardStyles } from "./shared.js";
 import { css, customElement, html, nothing, state } from "@umbraco-cms/backoffice/external/lit";
@@ -12,7 +16,12 @@ import { UmbLitElement } from "@umbraco-cms/backoffice/lit-element";
 import { UmbTextStyles } from "@umbraco-cms/backoffice/style";
 import { tryExecute } from "@umbraco-cms/backoffice/resources";
 import { UMB_CURRENT_USER_CONTEXT } from "@umbraco-cms/backoffice/current-user";
-import { UMB_EDIT_DOCUMENT_WORKSPACE_PATH_PATTERN } from "@umbraco-cms/backoffice/document";
+import {
+  UMB_DOCUMENT_CREATE_OPTIONS_MODAL,
+  UMB_DOCUMENT_ENTITY_TYPE,
+  UMB_EDIT_DOCUMENT_WORKSPACE_PATH_PATTERN,
+} from "@umbraco-cms/backoffice/document";
+import { umbOpenModal } from "@umbraco-cms/backoffice/modal";
 import { UMB_NOTIFICATION_CONTEXT } from "@umbraco-cms/backoffice/notification";
 import type {
   UmbTableColumn,
@@ -43,7 +52,12 @@ export class ContentDashboardMyContentElement extends UmbLitElement {
   @state() private _isAdmin = false;
   @state() private _owners: Array<ContentOwnerResponseModel> = [];
 
+  /** The current user's pinned pages - always their own, whatever the owner filter says. */
+  @state() private _pins: Array<PinnedDocumentResponseModel> = [];
+  @state() private _bulkPinState?: "waiting";
+
   #notificationContext?: typeof UMB_NOTIFICATION_CONTEXT.TYPE;
+  #pinsContext?: ContentDashboardPinsContext;
   #userPicker;
   /** Counts document requests, so a slow response never overwrites a newer one. */
   #request = 0;
@@ -55,6 +69,13 @@ export class ContentDashboardMyContentElement extends UmbLitElement {
 
     this.consumeContext(UMB_NOTIFICATION_CONTEXT, (context) => {
       this.#notificationContext = context;
+    });
+
+    this.consumeContext(CONTENT_DASHBOARD_PINS_CONTEXT, (context) => {
+      this.#pinsContext = context;
+      // Opening the tab is a good moment to pick up renames and publishes made since the last load.
+      context?.reload();
+      this.observe(context?.pins, (pins) => (this._pins = pins ?? []), "_contentDashboardPins");
     });
 
     this.consumeContext(UMB_CURRENT_USER_CONTEXT, (context) => {
@@ -139,6 +160,39 @@ export class ContentDashboardMyContentElement extends UmbLitElement {
     await this.#loadDocuments();
   }
 
+  async #togglePin(unique: string, event?: Event) {
+    // The button sits inside a selectable row; a click on it must not also select the row.
+    event?.stopPropagation();
+    if (!this.#pinsContext) return;
+
+    const pinned = this.#isPinned(unique);
+    const ok = pinned ? await this.#pinsContext.unpin(unique) : await this.#pinsContext.pin(unique);
+    if (!ok) return;
+
+    this.#notificationContext?.peek("positive", {
+      data: {
+        message: this.localize.term(
+          pinned ? "contentDashboardPins_unpinnedMessage" : "contentDashboardPins_pinnedMessage",
+        ),
+      },
+    });
+  }
+
+  #isPinned(unique: string) {
+    return this._pins.some((pin) => pin.id === unique);
+  }
+
+  async #onCreateChild(pin: PinnedDocumentResponseModel) {
+    // Core's own create dialog, opened the way core's Create action opens it, so it offers exactly the
+    // document types (and blueprints) allowed under this page. Picking one navigates to the editor.
+    await umbOpenModal(this, UMB_DOCUMENT_CREATE_OPTIONS_MODAL, {
+      data: {
+        parent: { unique: pin.id, entityType: UMB_DOCUMENT_ENTITY_TYPE },
+        documentType: { unique: pin.contentTypeId },
+      },
+    }).catch(() => undefined); // closing the dialog without choosing rejects; nothing to do then
+  }
+
   #onAssignToMe = () => {
     if (this._currentUserUnique) this.#transferTo(this._currentUserUnique);
   };
@@ -177,6 +231,7 @@ export class ContentDashboardMyContentElement extends UmbLitElement {
 
   get #tableColumns(): Array<UmbTableColumn> {
     return [
+      { name: "", alias: "pin", width: "40px" },
       { name: this.localize.term("contentDashboardShared_columnName"), alias: "name", allowSorting: true },
       { name: this.localize.term("contentDashboardMyContent_columnType"), alias: "contentTypeAlias" },
       { name: this.localize.term("contentDashboardMyContent_columnStatus"), alias: "status" },
@@ -193,6 +248,7 @@ export class ContentDashboardMyContentElement extends UmbLitElement {
       id: document.id,
       icon: document.icon ?? "icon-document",
       data: [
+        { columnAlias: "pin", value: this.#renderPinToggle(document.id) },
         {
           columnAlias: "name",
           value: html`<uui-button
@@ -224,6 +280,7 @@ export class ContentDashboardMyContentElement extends UmbLitElement {
           ? html`<span class="muted count"
                 >${this.localize.term("contentDashboardMyContent_selectedCount", selected)}</span
               >
+              ${this.#renderPinSelected()}
               <uui-button
                 look="secondary"
                 label=${this.localize.term("contentDashboardMyContent_assignToMe")}
@@ -239,6 +296,61 @@ export class ContentDashboardMyContentElement extends UmbLitElement {
       </div>
     `;
   }
+
+  /** Pin the selection - or, when every selected page is already pinned, unpin it. */
+  #renderPinSelected() {
+    const allPinned = this._selection.every((unique) => this.#isPinned(unique));
+    const label = this.localize.term(allPinned ? "contentDashboardPins_unpinSelected" : "contentDashboardPins_pinSelected");
+
+    return html`<uui-button
+      class="pin-selected"
+      look="secondary"
+      label=${label}
+      .state=${this._bulkPinState}
+      ?disabled=${this._bulkPinState === "waiting"}
+      @click=${allPinned ? this.#onUnpinSelected : this.#onPinSelected}>
+      <uui-icon name=${allPinned ? "icon-wrong" : "icon-pushpin"}></uui-icon>
+      ${label}
+    </uui-button>`;
+  }
+
+  #onPinSelected = async () => {
+    if (!this.#pinsContext || !this._selection.length) return;
+
+    this._bulkPinState = "waiting";
+    const { pinned, overLimit, failed } = await this.#pinsContext.pinMany(this._selection);
+    this._bulkPinState = undefined;
+    this._selection = [];
+
+    const message = this.localize.term("contentDashboardPins_pinnedSelectedMessage", pinned);
+    if (overLimit || failed) {
+      const notPinned = overLimit + failed;
+      this.#notificationContext?.peek("warning", {
+        data: {
+          message: `${message} ${this.localize.term(
+            overLimit ? "contentDashboardPins_limitReachedMessage" : "contentDashboardPins_notPinnedMessage",
+            notPinned,
+            CONTENT_DASHBOARD_MAX_PINS,
+          )}`,
+        },
+      });
+    } else {
+      this.#notificationContext?.peek("positive", { data: { message } });
+    }
+  };
+
+  #onUnpinSelected = async () => {
+    if (!this.#pinsContext || !this._selection.length) return;
+
+    this._bulkPinState = "waiting";
+    const { unpinned, failed } = await this.#pinsContext.unpinMany(this._selection);
+    this._bulkPinState = undefined;
+    this._selection = [];
+
+    this.#notificationContext?.peek(failed ? "warning" : "positive", {
+      data: { message: this.localize.term("contentDashboardPins_unpinnedSelectedMessage", unpinned) },
+    });
+  };
 
   #renderOwnerFilter() {
     const options = this._owners.map((owner) => ({
@@ -313,8 +425,103 @@ export class ContentDashboardMyContentElement extends UmbLitElement {
     </div>`;
   }
 
+  #renderPinToggle(unique: string) {
+    const pinned = this.#isPinned(unique);
+    const label = this.localize.term(pinned ? "contentDashboardPins_unpin" : "contentDashboardPins_pin");
+
+    return html`<uui-button
+      compact
+      look=${pinned ? "secondary" : "default"}
+      color=${pinned ? "positive" : "default"}
+      class=${pinned ? "pin pinned" : "pin"}
+      label=${label}
+      title=${label}
+      aria-pressed=${pinned ? "true" : "false"}
+      @click=${(event: Event) => this.#togglePin(unique, event)}>
+      <uui-icon name="icon-pushpin"></uui-icon>
+    </uui-button>`;
+  }
+
+  get #pinnedTableColumns(): Array<UmbTableColumn> {
+    return [
+      { name: this.localize.term("contentDashboardShared_columnName"), alias: "name" },
+      { name: this.localize.term("contentDashboardMyContent_columnType"), alias: "contentTypeAlias" },
+      { name: this.localize.term("contentDashboardMyContent_columnStatus"), alias: "status" },
+      { name: this.localize.term("contentDashboardMyContent_columnLastEdited"), alias: "updateDate" },
+      { name: "", alias: "actions", align: "right" },
+    ];
+  }
+
+  get #pinnedTableItems(): Array<UmbTableItem> {
+    return this._pins.map((pin) => ({
+      id: pin.id,
+      icon: pin.icon ?? "icon-document",
+      data: [
+        {
+          columnAlias: "name",
+          value: html`<uui-button
+            compact
+            look="default"
+            href=${UMB_EDIT_DOCUMENT_WORKSPACE_PATH_PATTERN.generateAbsolute({ unique: pin.id })}
+            label=${pin.name || this.localize.term("contentDashboardShared_untitled")}></uui-button>`,
+        },
+        { columnAlias: "contentTypeAlias", value: html`<span class="muted">${pin.contentTypeAlias}</span>` },
+        { columnAlias: "status", value: this.#renderStatus(pin) },
+        {
+          columnAlias: "updateDate",
+          value: html`<span title=${formatAbsolute(this.localize, pin.updateDate)}>
+            ${formatRelative(this.localize, pin.updateDate)}
+          </span>`,
+        },
+        {
+          columnAlias: "actions",
+          value: html`<div class="pin-actions">
+            ${pin.canCreateChild
+              ? html`<uui-button
+                  compact
+                  look="secondary"
+                  label=${this.localize.term("contentDashboardPins_createChild")}
+                  @click=${() => this.#onCreateChild(pin)}>
+                  <uui-icon name="icon-add"></uui-icon>
+                  ${this.localize.term("contentDashboardPins_createChild")}
+                </uui-button>`
+              : nothing}
+            <uui-button
+              compact
+              look="default"
+              label=${this.localize.term("contentDashboardPins_unpin")}
+              title=${this.localize.term("contentDashboardPins_unpin")}
+              @click=${() => this.#togglePin(pin.id)}>
+              <uui-icon name="icon-wrong"></uui-icon>
+            </uui-button>
+          </div>`,
+        },
+      ],
+    }));
+  }
+
+  /** Nothing at all when there are no pins: the toggle in each row is how the feature is found. */
+  #renderPinned() {
+    if (!this._pins.length) return nothing;
+
+    return html`
+      <uui-box class="pinned" headline=${this.localize.term("contentDashboardPins_headline")}>
+        <div slot="header-actions" class="muted">${this.localize.term("contentDashboardPins_description")}</div>
+        <div class="table-container">
+          <uui-scroll-container>
+            <umb-table
+              .config=${{ allowSelection: false }}
+              .columns=${this.#pinnedTableColumns}
+              .items=${this.#pinnedTableItems}></umb-table>
+          </uui-scroll-container>
+        </div>
+      </uui-box>
+    `;
+  }
+
   override render() {
     return html`
+      ${this.#renderPinned()}
       <uui-box headline=${this.localize.term("contentDashboardMyContent_label")}>
         <div slot="header-actions" class="muted">
           ${this.localize.term("contentDashboardMyContent_description")}
@@ -328,7 +535,7 @@ export class ContentDashboardMyContentElement extends UmbLitElement {
    * A method rather than a module-level function, because a status tag is text and text needs the
    * element's localization controller.
    */
-  #renderStatus(document: OwnedDocumentResponseModel) {
+  #renderStatus(document: Pick<OwnedDocumentResponseModel, "published" | "edited">) {
     if (!document.published) {
       return html`<uui-tag color="danger" look="secondary"
         >${this.localize.term("contentDashboardMyContent_statusDraft")}</uui-tag
@@ -350,6 +557,25 @@ export class ContentDashboardMyContentElement extends UmbLitElement {
     css`
       uui-select {
         min-width: 220px;
+      }
+
+      uui-box.pinned {
+        margin-bottom: var(--uui-size-layout-1);
+      }
+
+      .pin-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: var(--uui-size-space-2);
+      }
+
+      .pin:not(.pinned) {
+        opacity: 0.45;
+      }
+
+      .pin:not(.pinned):hover,
+      .pin:not(.pinned):focus-within {
+        opacity: 1;
       }
     `,
   ];

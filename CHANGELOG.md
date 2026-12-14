@@ -9,6 +9,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Pinned pages. Any editor can pin pages they return to often - their own or anyone else's - from a
+  page's actions menu, the pin in each My Content row, or **Pin** / **Unpin** on a selection of
+  rows. Pinned pages appear in a box at the top of
+  My Content with a **Create child** button. Pins are per user, are stored in Umbraco's own user
+  data table (no migration), are capped at 50, only show pages the user may still browse, and are
+  removed when a page is deleted for good. New API routes: `GET pins`, `PUT pins/{documentId}`,
+  `DELETE pins/{documentId}`.
 - Danish, French, German, Italian, Norwegian (Bokmål), Polish, Spanish and Swedish translations.
 
 ### Fixed

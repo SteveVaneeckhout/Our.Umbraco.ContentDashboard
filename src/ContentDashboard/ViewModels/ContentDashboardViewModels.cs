@@ -75,6 +75,35 @@ public class OwnedDocumentResponseModel
 }
 
 /// <summary>
+///     A document the current user has pinned to the top of their My Content tab.
+/// </summary>
+public class PinnedDocumentResponseModel
+{
+    public required Guid Id { get; set; }
+
+    public required string Name { get; set; }
+
+    /// <summary>The document type's key, which the backoffice's create dialog needs.</summary>
+    public required Guid ContentTypeId { get; set; }
+
+    public required string ContentTypeAlias { get; set; }
+
+    public string? Icon { get; set; }
+
+    public required bool Published { get; set; }
+
+    /// <summary>True when the document has unpublished changes.</summary>
+    public required bool Edited { get; set; }
+
+    public required DateTimeOffset UpdateDate { get; set; }
+
+    /// <summary>
+    ///     True when the document type allows children and the current user may create content under it.
+    /// </summary>
+    public required bool CanCreateChild { get; set; }
+}
+
+/// <summary>
 ///     A pending publish/unpublish schedule entry.
 /// </summary>
 public class ScheduledDocumentResponseModel

@@ -41,10 +41,13 @@ Inside `src/ContentDashboard/`:
 ```
   Composers/    DI registration and the package's OpenAPI document
   Controllers/  the backoffice API
-  Services/     ContentOwnershipService - every read and write
+  Services/     ContentOwnershipService - ownership reads and writes;
+                ContentPinService - each user's pinned pages (umbracoUserData)
+  NotificationHandlers/  removes pins when a page is deleted for good
   ViewModels/   request/response models
   Client/       TypeScript + Vite source for the backoffice UI
     src/lang/   the UI dictionaries, one file per language
+    src/pins/   the pins global context, the is-pinned condition and the Pin/Unpin document actions
   wwwroot/      Vite output, served at /App_Plugins/ContentDashboard (generated, NOT committed)
 ```
 
@@ -171,7 +174,15 @@ pointing at your controller.
   `umb-collection` contains a router that fires exactly that event while initialising. A plain
   `umbOpenModal` picker visibly flashes and closes. Use `UmbModalRouteRegistrationController` - see
   `registerUserPicker` in `Client/src/dashboards/shared.ts`. Corollary: never open a confirm modal
-  from a picker's `onSubmit`; confirm first, then pick.
+  from a picker's `onSubmit`; confirm first, then pick. Core's document create-options dialog (the
+  pinned pages' *Create child*) has no router inside, so a plain `umbOpenModal` is fine there -
+  verified in the browser.
+- **Pins live in `umbracoUserData`** (`IUserDataService`, group `ContentDashboard.Pin`, identifier =
+  document key): per user, no migration, present in Umbraco 17-19. The read re-checks Browse
+  permission every time, because start nodes change after a page was pinned.
+- **An entity action's host goes away when its menu closes.** Resolve every context an action needs
+  *before* the action's real work; a `getContext` asked for afterwards may never resolve. That is
+  how the pin notification once silently failed to appear.
 
 ## The fixture
 
@@ -201,7 +212,21 @@ ordinary selectors work against the backoffice. Log in at `#username-input` (typ
 For server-side checks, get a token with the `.env` client credentials against
 `POST /umbraco/management/api/v1/security/back-office/token` (`grant_type=client_credentials`).
 **A fresh clone has no API user** - uSync does not export users, so create one in the backoffice
-first.
+first. It can be scripted: log in with Playwright as the admin and call the Management API from the
+page with `fetch(..., { credentials: "include" })` - the session cookie authenticates it.
+`POST /user` with `kind: "Api"`, then `POST /user/{id}/client-credentials` with a `clientId` that
+starts `umbraco-back-office-`.
+
+- The newest `playwright` package may want a newer browser build than the shared folder holds. Pass
+  `executablePath` to an installed `chromium-*/chrome-win64/chrome.exe` instead of downloading.
+- **Creating, trashing or deleting content and media writes uSync files** into `src/Cms/uSync/v19`
+  (delete tombstones included). Check `git status` after a test run and remove what the test made.
+  Ownership transfers and pins do not trigger this.
+- On Umbraco 19.0.0 here, a user whose backoffice language is **`sv-SE`, `sv` or `nb-NO` cannot
+  finish logging in**: the app lands back on the login page with no error. It reproduces with all
+  of this package's assets blocked, so it is core, not ours. Danish, English, German, Dutch,
+  Spanish and French log in fine. The Swedish and Norwegian dictionaries could only be seen by
+  switching an already logged-in session's language, and even that did not work every time.
 
 For database assertions the site runs on SQLite and there is no `sqlite3` CLI on this machine. Use a
 file-based C# script - `dotnet run q.cs` with `#:package Microsoft.Data.Sqlite@10.0.10` on the first

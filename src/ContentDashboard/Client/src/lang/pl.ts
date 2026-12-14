@@ -68,6 +68,27 @@ const pl: Translation<ContentDashboardLocalizations> = {
     statusPublished: "Opublikowano",
   },
 
+  contentDashboardPins: {
+    pin: "Przypnij do Moich treści",
+    unpin: "Odepnij od Moich treści",
+
+    headline: "Przypięte",
+    description: "Strony, do których często wracasz. Przypnij dowolną stronę z jej menu akcji.",
+    createChild: "Utwórz stronę podrzędną",
+
+    pinnedMessage: "Przypięto do Moich treści.",
+    unpinnedMessage: "Odpięto od Moich treści.",
+
+    pinSelected: "Przypnij",
+    unpinSelected: "Odepnij",
+    pinnedSelectedMessage: (count: number) => `Przypięto ${count} ${plural(count, "stronę", "strony", "stron")}.`,
+    unpinnedSelectedMessage: (count: number) => `Odpięto ${count} ${plural(count, "stronę", "strony", "stron")}.`,
+    limitReachedMessage: (count: number, max: number) =>
+      `Nie przypięto ${count} ${plural(count, "strony", "stron", "stron")}: możesz przypiąć maksymalnie ${max} stron.`,
+    notPinnedMessage: (count: number) =>
+      `Nie udało się przypiąć ${count} ${plural(count, "strony", "stron", "stron")}.`,
+  },
+
   contentDashboardScheduled: {
     label: "Zaplanowane",
     description: "Nadchodzące daty publikacji i cofnięcia publikacji, najbliższe najpierw",

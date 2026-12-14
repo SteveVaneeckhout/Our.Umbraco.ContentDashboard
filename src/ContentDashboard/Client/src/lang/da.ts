@@ -47,6 +47,29 @@ const da: Translation<ContentDashboardLocalizations> = {
     statusPublished: "Udgivet",
   },
 
+  contentDashboardPins: {
+    pin: "Fastgør til Mit indhold",
+    unpin: "Frigør fra Mit indhold",
+
+    headline: "Fastgjort",
+    description: "Sider, du ofte vender tilbage til. Fastgør enhver side fra dens handlingsmenu.",
+    createChild: "Opret underside",
+
+    pinnedMessage: "Fastgjort til Mit indhold.",
+    unpinnedMessage: "Frigjort fra Mit indhold.",
+
+    pinSelected: "Fastgør",
+    unpinSelected: "Frigør",
+    pinnedSelectedMessage: (count: number) => (count === 1 ? "1 side fastgjort." : `${count} sider fastgjort.`),
+    unpinnedSelectedMessage: (count: number) => (count === 1 ? "1 side frigjort." : `${count} sider frigjort.`),
+    limitReachedMessage: (count: number, max: number) =>
+      count === 1
+        ? `1 side blev ikke fastgjort: du kan højst fastgøre ${max} sider.`
+        : `${count} sider blev ikke fastgjort: du kan højst fastgøre ${max} sider.`,
+    notPinnedMessage: (count: number) =>
+      count === 1 ? "1 side kunne ikke fastgøres." : `${count} sider kunne ikke fastgøres.`,
+  },
+
   contentDashboardScheduled: {
     label: "Planlagt",
     description: "Kommende udgivelses- og afpubliceringsdatoer, førstkommende først",
