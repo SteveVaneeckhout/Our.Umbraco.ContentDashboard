@@ -7,6 +7,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- The Dutch translation loads for a backoffice language of plain `nl`, not only `nl-NL`. Before, a
+  user on `nl` saw the dashboards in English.
+
 ## [18.0.1] - 2026-12-10
 
 ### Security
