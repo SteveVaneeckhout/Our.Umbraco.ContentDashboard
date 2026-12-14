@@ -7,6 +7,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Danish, French, German, Italian, Norwegian (Bokmål), Polish, Spanish and Swedish translations.
+
 ### Fixed
 
 - The Dutch translation loads for a backoffice language of plain `nl`, not only `nl-NL`. Before, a

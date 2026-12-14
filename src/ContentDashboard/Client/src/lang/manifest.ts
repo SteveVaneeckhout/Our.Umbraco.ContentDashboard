@@ -18,6 +18,48 @@ export const manifests: Array<UmbExtensionManifest> = [
   },
   {
     type: "localization",
+    alias: "ContentDashboard.Localization.Da",
+    name: "Content Dashboard Danish",
+    meta: { culture: "da" },
+    js: () => import("./da.js"),
+  },
+  {
+    type: "localization",
+    alias: "ContentDashboard.Localization.De",
+    name: "Content Dashboard German",
+    meta: { culture: "de" },
+    js: () => import("./de.js"),
+  },
+  {
+    type: "localization",
+    alias: "ContentDashboard.Localization.Es",
+    name: "Content Dashboard Spanish",
+    meta: { culture: "es" },
+    js: () => import("./es.js"),
+  },
+  {
+    type: "localization",
+    alias: "ContentDashboard.Localization.Fr",
+    name: "Content Dashboard French",
+    meta: { culture: "fr" },
+    js: () => import("./fr.js"),
+  },
+  {
+    type: "localization",
+    alias: "ContentDashboard.Localization.It",
+    name: "Content Dashboard Italian",
+    meta: { culture: "it" },
+    js: () => import("./it.js"),
+  },
+  {
+    type: "localization",
+    alias: "ContentDashboard.Localization.Nb",
+    name: "Content Dashboard Norwegian Bokmål",
+    meta: { culture: "nb" },
+    js: () => import("./nb.js"),
+  },
+  {
+    type: "localization",
     alias: "ContentDashboard.Localization.Nl",
     name: "Content Dashboard Dutch",
     // The bare language, like core's own Dutch pack, so it loads for every Dutch backoffice language:
@@ -25,5 +67,19 @@ export const manifests: Array<UmbExtensionManifest> = [
     // `nl`, who then got English. Matching core's culture also keeps the language picker to one Dutch.
     meta: { culture: "nl" },
     js: () => import("./nl.js"),
+  },
+  {
+    type: "localization",
+    alias: "ContentDashboard.Localization.Pl",
+    name: "Content Dashboard Polish",
+    meta: { culture: "pl" },
+    js: () => import("./pl.js"),
+  },
+  {
+    type: "localization",
+    alias: "ContentDashboard.Localization.Sv",
+    name: "Content Dashboard Swedish",
+    meta: { culture: "sv" },
+    js: () => import("./sv.js"),
   },
 ];
