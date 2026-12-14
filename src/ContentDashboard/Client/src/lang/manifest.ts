@@ -18,11 +18,12 @@ export const manifests: Array<UmbExtensionManifest> = [
   },
   {
     type: "localization",
-    alias: "ContentDashboard.Localization.NlNl",
-    name: "Content Dashboard Dutch (NL)",
-    // Matches the culture core's own Dutch pack registers, so the two dedupe to one entry in the
-    // backoffice language picker rather than showing Dutch twice.
-    meta: { culture: "nl-nl" },
-    js: () => import("./nl-nl.js"),
+    alias: "ContentDashboard.Localization.Nl",
+    name: "Content Dashboard Dutch",
+    // The bare language, like core's own Dutch pack, so it loads for every Dutch backoffice language:
+    // `nl`, `nl-NL` and `nl-BE` alike. Registered as `nl-nl`, it was skipped for a user on plain
+    // `nl`, who then got English. Matching core's culture also keeps the language picker to one Dutch.
+    meta: { culture: "nl" },
+    js: () => import("./nl.js"),
   },
 ];
