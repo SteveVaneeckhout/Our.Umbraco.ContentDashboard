@@ -4,12 +4,14 @@ using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Microsoft.OpenApi;
+using Our.Umbraco.ContentDashboard.NotificationHandlers;
 using Our.Umbraco.ContentDashboard.Services;
 using Swashbuckle.AspNetCore.SwaggerGen;
 using Umbraco.Cms.Api.Common.OpenApi;
 using Umbraco.Cms.Api.Management.OpenApi;
 using Umbraco.Cms.Core.Composing;
 using Umbraco.Cms.Core.DependencyInjection;
+using Umbraco.Cms.Core.Notifications;
 
 namespace Our.Umbraco.ContentDashboard.Composers;
 
@@ -18,6 +20,8 @@ public class ContentDashboardApiComposer : IComposer
     public void Compose(IUmbracoBuilder builder)
     {
         builder.Services.AddScoped<IContentOwnershipService, ContentOwnershipService>();
+        builder.Services.AddScoped<IContentPinService, ContentPinService>();
+        builder.AddNotificationAsyncHandler<ContentDeletedNotification, ContentDeletedPinCleanupHandler>();
 
         builder.Services.AddSingleton<IOperationIdHandler, ContentDashboardOperationIdHandler>();
 
@@ -43,10 +47,11 @@ public class ContentDashboardApiComposer : IComposer
     }
 
     /// <summary>
-    ///     Names operations HTTP method + action (<c>GetOwners</c>, <c>PostTransferAll</c>), which is what
-    ///     the generated TypeScript client's function names (<c>getOwners</c>, <c>postTransferAll</c>) are
-    ///     derived from. The Umbraco 18 line gets the same names from its own OpenAPI generator, so the
-    ///     client stays identical across both lines.
+    ///     Names operations HTTP method + route below the version segment, with a route parameter as
+    ///     <c>By</c> + its name: <c>GetOwners</c>, <c>PostTransferAll</c>, <c>PutPinsByDocumentId</c>. The
+    ///     generated TypeScript client's function names (<c>getOwners</c>, <c>putPinsByDocumentId</c>) are
+    ///     derived from these. The Umbraco 18 and 19 lines get the same names from their own OpenAPI
+    ///     generator, so the client stays identical across the lines.
     /// </summary>
     public class ContentDashboardOperationIdHandler : OperationIdHandler
     {
@@ -65,8 +70,26 @@ public class ContentDashboardApiComposer : IComposer
         public override string Handle(ApiDescription apiDescription)
         {
             string method = apiDescription.HttpMethod ?? "Get";
-            return $"{char.ToUpperInvariant(method[0])}{method[1..].ToLowerInvariant()}"
-                   + apiDescription.ActionDescriptor.RouteValues["action"];
+            string name = Pascal(method.ToLowerInvariant());
+
+            // "umbraco/contentdashboard/api/v1/pins/{documentId}" -> "pins", "{documentId}".
+            string[] segments = (apiDescription.RelativePath ?? string.Empty)
+                .Split('?')[0]
+                .Split('/', StringSplitOptions.RemoveEmptyEntries);
+            int version = Array.FindIndex(segments, s => s.Length > 1 && s[0] == 'v' && (char.IsDigit(s[1]) || s[1] == '{'));
+            foreach (string segment in segments.Skip(version + 1))
+            {
+                name += segment.StartsWith('{')
+                    ? "By" + Pascal(segment.Trim('{', '}').Split(':')[0])
+                    : Pascal(segment);
+            }
+
+            return name;
         }
+
+        private static string Pascal(string value)
+            => string.Concat(value
+                .Split('-', StringSplitOptions.RemoveEmptyEntries)
+                .Select(part => char.ToUpperInvariant(part[0]) + part[1..]));
     }
 }

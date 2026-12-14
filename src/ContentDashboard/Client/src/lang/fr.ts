@@ -51,6 +51,30 @@ const fr: Translation<ContentDashboardLocalizations> = {
     statusPublished: "Publié",
   },
 
+  contentDashboardPins: {
+    pin: "Épingler dans Mon contenu",
+    unpin: "Désépingler de Mon contenu",
+
+    headline: "Épinglées",
+    description: "Les pages auxquelles vous revenez souvent. Épinglez n'importe quelle page depuis son menu d'actions.",
+    createChild: "Créer une page enfant",
+
+    pinnedMessage: "Épinglée dans Mon contenu.",
+    unpinnedMessage: "Désépinglée de Mon contenu.",
+
+    pinSelected: "Épingler",
+    unpinSelected: "Désépingler",
+    pinnedSelectedMessage: (count: number) => (count <= 1 ? `${count} page épinglée.` : `${count} pages épinglées.`),
+    unpinnedSelectedMessage: (count: number) =>
+      count <= 1 ? `${count} page désépinglée.` : `${count} pages désépinglées.`,
+    limitReachedMessage: (count: number, max: number) =>
+      count <= 1
+        ? `${count} page n'a pas été épinglée. Vous pouvez épingler au maximum ${max} pages.`
+        : `${count} pages n'ont pas été épinglées. Vous pouvez épingler au maximum ${max} pages.`,
+    notPinnedMessage: (count: number) =>
+      count <= 1 ? `${count} page n'a pas pu être épinglée.` : `${count} pages n'ont pas pu être épinglées.`,
+  },
+
   contentDashboardScheduled: {
     label: "Planifié",
     description: "Publications et dépublications à venir, les plus proches en premier",

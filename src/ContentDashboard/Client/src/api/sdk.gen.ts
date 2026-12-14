@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { GetDocumentsData, GetDocumentsErrors, GetDocumentsResponses, GetOwnersData, GetOwnersErrors, GetOwnersResponses, GetScheduledData, GetScheduledErrors, GetScheduledResponses, PostTransferAllData, PostTransferAllErrors, PostTransferAllResponses, PostTransferData, PostTransferErrors, PostTransferResponses } from './types.gen';
+import type { DeletePinsByDocumentIdData, DeletePinsByDocumentIdErrors, DeletePinsByDocumentIdResponses, GetDocumentsData, GetDocumentsErrors, GetDocumentsResponses, GetOwnersData, GetOwnersErrors, GetOwnersResponses, GetPinsData, GetPinsErrors, GetPinsResponses, GetScheduledData, GetScheduledErrors, GetScheduledResponses, PostTransferAllData, PostTransferAllErrors, PostTransferAllResponses, PostTransferData, PostTransferErrors, PostTransferResponses, PutPinsByDocumentIdData, PutPinsByDocumentIdErrors, PutPinsByDocumentIdResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -27,6 +27,24 @@ export const getDocuments = <ThrowOnError extends boolean = false>(options?: Opt
 export const getOwners = <ThrowOnError extends boolean = false>(options?: Options<GetOwnersData, ThrowOnError>): RequestResult<GetOwnersResponses, GetOwnersErrors, ThrowOnError> => (options?.client ?? client).get<GetOwnersResponses, GetOwnersErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/umbraco/contentdashboard/api/v1/owners',
+    ...options
+});
+
+export const getPins = <ThrowOnError extends boolean = false>(options?: Options<GetPinsData, ThrowOnError>): RequestResult<GetPinsResponses, GetPinsErrors, ThrowOnError> => (options?.client ?? client).get<GetPinsResponses, GetPinsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/umbraco/contentdashboard/api/v1/pins',
+    ...options
+});
+
+export const deletePinsByDocumentId = <ThrowOnError extends boolean = false>(options: Options<DeletePinsByDocumentIdData, ThrowOnError>): RequestResult<DeletePinsByDocumentIdResponses, DeletePinsByDocumentIdErrors, ThrowOnError> => (options.client ?? client).delete<DeletePinsByDocumentIdResponses, DeletePinsByDocumentIdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/umbraco/contentdashboard/api/v1/pins/{documentId}',
+    ...options
+});
+
+export const putPinsByDocumentId = <ThrowOnError extends boolean = false>(options: Options<PutPinsByDocumentIdData, ThrowOnError>): RequestResult<PutPinsByDocumentIdResponses, PutPinsByDocumentIdErrors, ThrowOnError> => (options.client ?? client).put<PutPinsByDocumentIdResponses, PutPinsByDocumentIdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/umbraco/contentdashboard/api/v1/pins/{documentId}',
     ...options
 });
 

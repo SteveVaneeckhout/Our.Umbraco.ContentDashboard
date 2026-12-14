@@ -49,6 +49,29 @@ const nb: Translation<ContentDashboardLocalizations> = {
     statusPublished: "Publisert",
   },
 
+  contentDashboardPins: {
+    pin: "Fest til Mitt innhold",
+    unpin: "Løsne fra Mitt innhold",
+
+    headline: "Festet",
+    description: "Sider du stadig kommer tilbake til. Fest hvilken som helst side fra handlingsmenyen.",
+    createChild: "Opprett underside",
+
+    pinnedMessage: "Festet til Mitt innhold.",
+    unpinnedMessage: "Løsnet fra Mitt innhold.",
+
+    pinSelected: "Fest",
+    unpinSelected: "Løsne",
+    pinnedSelectedMessage: (count: number) => (count === 1 ? "1 side festet." : `${count} sider festet.`),
+    unpinnedSelectedMessage: (count: number) => (count === 1 ? "1 side løsnet." : `${count} sider løsnet.`),
+    limitReachedMessage: (count: number, max: number) =>
+      count === 1
+        ? `1 side ble ikke festet: du kan feste maks ${max} sider.`
+        : `${count} sider ble ikke festet: du kan feste maks ${max} sider.`,
+    notPinnedMessage: (count: number) =>
+      count === 1 ? "1 side kunne ikke festes." : `${count} sider kunne ikke festes.`,
+  },
+
   contentDashboardScheduled: {
     label: "Planlagt",
     description: "Kommende publiserings- og avpubliseringsdatoer, nærmeste først",

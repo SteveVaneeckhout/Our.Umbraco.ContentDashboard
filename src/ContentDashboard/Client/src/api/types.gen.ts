@@ -40,6 +40,18 @@ export type PagedScheduledDocumentResponseModel = {
     items: Array<ScheduledDocumentResponseModel>;
 };
 
+export type PinnedDocumentResponseModel = {
+    id: string;
+    name: string;
+    contentTypeId: string;
+    contentTypeAlias: string;
+    icon?: string | null;
+    published: boolean;
+    edited: boolean;
+    updateDate: string;
+    canCreateChild: boolean;
+};
+
 export type ScheduleAction = 'Publish' | 'Unpublish';
 
 export type ScheduledDocumentResponseModel = {
@@ -118,6 +130,87 @@ export type GetOwnersResponses = {
 };
 
 export type GetOwnersResponse = GetOwnersResponses[keyof GetOwnersResponses];
+
+export type GetPinsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/umbraco/contentdashboard/api/v1/pins';
+};
+
+export type GetPinsErrors = {
+    /**
+     * The resource is protected and requires an authentication token
+     */
+    401: unknown;
+};
+
+export type GetPinsResponses = {
+    /**
+     * OK
+     */
+    200: Array<PinnedDocumentResponseModel>;
+};
+
+export type GetPinsResponse = GetPinsResponses[keyof GetPinsResponses];
+
+export type DeletePinsByDocumentIdData = {
+    body?: never;
+    path: {
+        documentId: string;
+    };
+    query?: never;
+    url: '/umbraco/contentdashboard/api/v1/pins/{documentId}';
+};
+
+export type DeletePinsByDocumentIdErrors = {
+    /**
+     * The resource is protected and requires an authentication token
+     */
+    401: unknown;
+};
+
+export type DeletePinsByDocumentIdResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type DeletePinsByDocumentIdResponse = DeletePinsByDocumentIdResponses[keyof DeletePinsByDocumentIdResponses];
+
+export type PutPinsByDocumentIdData = {
+    body?: never;
+    path: {
+        documentId: string;
+    };
+    query?: never;
+    url: '/umbraco/contentdashboard/api/v1/pins/{documentId}';
+};
+
+export type PutPinsByDocumentIdErrors = {
+    /**
+     * Bad Request
+     */
+    400: unknown;
+    /**
+     * The resource is protected and requires an authentication token
+     */
+    401: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+};
+
+export type PutPinsByDocumentIdResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type PutPinsByDocumentIdResponse = PutPinsByDocumentIdResponses[keyof PutPinsByDocumentIdResponses];
 
 export type GetScheduledData = {
     body?: never;

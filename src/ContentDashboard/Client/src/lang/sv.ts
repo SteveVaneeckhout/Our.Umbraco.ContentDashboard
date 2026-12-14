@@ -49,6 +49,29 @@ const sv: Translation<ContentDashboardLocalizations> = {
     statusPublished: "Publicerad",
   },
 
+  contentDashboardPins: {
+    pin: "Fäst i Mitt innehåll",
+    unpin: "Lossa från Mitt innehåll",
+
+    headline: "Fästa",
+    description: "Sidor du ofta återvänder till. Fäst valfri sida från dess åtgärdsmeny.",
+    createChild: "Skapa undersida",
+
+    pinnedMessage: "Fäst i Mitt innehåll.",
+    unpinnedMessage: "Lossad från Mitt innehåll.",
+
+    pinSelected: "Fäst",
+    unpinSelected: "Lossa",
+    pinnedSelectedMessage: (count: number) => (count === 1 ? "1 sida fäst." : `${count} sidor fästa.`),
+    unpinnedSelectedMessage: (count: number) => (count === 1 ? "1 sida lossad." : `${count} sidor lossade.`),
+    limitReachedMessage: (count: number, max: number) =>
+      count === 1
+        ? `1 sida fästes inte: du kan fästa högst ${max} sidor.`
+        : `${count} sidor fästes inte: du kan fästa högst ${max} sidor.`,
+    notPinnedMessage: (count: number) =>
+      count === 1 ? "1 sida kunde inte fästas." : `${count} sidor kunde inte fästas.`,
+  },
+
   contentDashboardScheduled: {
     label: "Schemalagt",
     description: "Kommande publicerings- och avpubliceringsdatum, närmast först",

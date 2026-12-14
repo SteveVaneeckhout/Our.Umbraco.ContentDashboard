@@ -10,7 +10,7 @@ responsible for what. It adds three tabs to the **Content** section:
 
 | Tab | Who sees it | What it does |
 | --- | --- | --- |
-| **My Content** | everyone with Content access | Every page you own, sortable by name or last-edited date, with the publish status of each. Select rows to claim them or hand them to someone else. |
+| **My Content** | everyone with Content access | Every page you own, sortable by name or last-edited date, with the publish status of each. Select rows to claim them or hand them to someone else. Above it, the pages you have pinned. |
 | **Scheduled** | everyone with Content access | Your pages with a pending publish or unpublish date, soonest first. |
 | **Ownership** | administrators only | Every user that owns content, with counts, and a one-click hand-over of everything a departing editor owned. |
 
@@ -33,16 +33,49 @@ cached `IContent` instances.
 load-balanced setup the other servers keep showing the previous owner until their cache expires or
 the app recycles.
 
+## Pinned pages
+
+Each user can pin pages to the top of their My Content tab - typically the handful they edit all
+the time, or a page like a News overview they keep adding children under. Any page the user may
+browse can be pinned, whoever owns it.
+
+- **Storage.** Pins live in Umbraco's own per-user key/value table, `umbracoUserData`, through
+  `IUserDataService`: group `ContentDashboard.Pin`, identifier = the document key. There is no
+  table of our own and no migration, and the page itself is never touched, so pinning does not
+  change ownership or the *last edited* date. `ContentPinService` does all the reading and writing.
+- **Only your own.** The pin routes take no user id; they always act on the caller. Administrators
+  cannot see anyone else's pins either.
+- **Permissions are re-checked on every read.** A user's start nodes and permissions can change
+  after they pinned a page, so `GET pins` filters through `IContentPermissionAuthorizer` (Browse)
+  each time, and `canCreateChild` needs both a document type that allows children and Create
+  permission on the page. Pinning itself requires Browse.
+- **Trash and delete.** A page in the recycle bin keeps its pins, hidden, and they come back if it
+  is restored. Deleting a page for good removes every user's pins on it
+  (`ContentDeletedPinCleanupHandler`).
+- **Limit.** 50 visible pins per user. Hidden pins (trashed, or no longer browsable) do not count.
+
+On the client, `src/pins/` holds a global context that owns the list, so the My Content tab and the
+document actions menu always agree; a condition (`ContentDashboard.Condition.Document.IsPinned`)
+that shows either *Pin to My Content* or *Unpin from My Content* in a page's actions menu; and the
+two entity actions. Selecting rows in My Content adds a **Pin** button to the toolbar - **Unpin**
+when every selected page is already pinned. It sends one `PUT` per page and reloads once; pages that
+would go over the limit are not sent at all, and the toast says how many were left out. *Create child* opens core's own document create-options dialog
+(`UMB_DOCUMENT_CREATE_OPTIONS_MODAL`), exactly as core's Create action does, so it offers only the
+document types and blueprints allowed under that page.
+
 ## Layout
 
 ```
 ContentDashboard/
   Composers/    DI registration and the package's OpenAPI document
   Controllers/  the backoffice API (see below)
-  Services/     ContentOwnershipService - all reads and writes
+  NotificationHandlers/  removes pins when a page is deleted for good
+  Services/     ContentOwnershipService - ownership reads and writes
+                ContentPinService - each user's pinned pages
   ViewModels/   request/response models
   Client/       TypeScript + Vite source for the backoffice UI
     src/lang/   the UI dictionaries, one file per language
+    src/pins/   pins context, is-pinned condition, Pin/Unpin document actions
   wwwroot/      Vite output, served at /App_Plugins/ContentDashboard (generated, not committed)
 ```
 
@@ -62,6 +95,9 @@ see or move anyone else's.
 | `GET owners` | every user owning ≥1 document, with counts and email — **administrators only** |
 | `POST transfer` | `{ documentIds, newOwnerId }`. Non-administrators can only move documents they own |
 | `POST transfer-all` | `{ fromUserId, toUserId }` — **administrators only** |
+| `GET pins` | the caller's pinned pages, sorted by name. Always the caller's own |
+| `PUT pins/{documentId}` | pin a page (`204`, also when already pinned). `404` for anything but a non-trashed document, `403` without Browse permission on it, `400` at 50 pins |
+| `DELETE pins/{documentId}` | unpin a page (`204`, also when it was not pinned) |
 
 `ownerId` defaults to the calling user. A refused request is a `403`, and an unknown user in a
 transfer a `400`. Browsable at `/umbraco/swagger` (document `contentdashboard`).

@@ -49,6 +49,29 @@ const es: Translation<ContentDashboardLocalizations> = {
     statusPublished: "Publicado",
   },
 
+  contentDashboardPins: {
+    pin: "Fijar en Mi contenido",
+    unpin: "Quitar de Mi contenido",
+
+    headline: "Fijadas",
+    description: "Páginas a las que vuelves a menudo. Fija cualquier página desde su menú de acciones.",
+    createChild: "Crear página hija",
+
+    pinnedMessage: "Fijada en Mi contenido.",
+    unpinnedMessage: "Quitada de Mi contenido.",
+
+    pinSelected: "Fijar",
+    unpinSelected: "Quitar",
+    pinnedSelectedMessage: (count: number) => (count === 1 ? "1 página fijada." : `${count} páginas fijadas.`),
+    unpinnedSelectedMessage: (count: number) => (count === 1 ? "1 página quitada." : `${count} páginas quitadas.`),
+    limitReachedMessage: (count: number, max: number) =>
+      count === 1
+        ? `1 página no se fijó: puedes fijar como máximo ${max} páginas.`
+        : `${count} páginas no se fijaron: puedes fijar como máximo ${max} páginas.`,
+    notPinnedMessage: (count: number) =>
+      count === 1 ? "1 página no se pudo fijar." : `${count} páginas no se pudieron fijar.`,
+  },
+
   contentDashboardScheduled: {
     label: "Programado",
     description: "Fechas pendientes de publicación y retirada, las más próximas primero",

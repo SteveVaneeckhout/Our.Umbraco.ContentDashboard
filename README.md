@@ -11,10 +11,10 @@ On a site with more than a couple of editors, two questions come up constantly a
 neither directly: *which pages am I responsible for?* and *who looked after all of this before they
 left?* Content Dashboard adds three tabs to the **Content** section that answer both.
 
-![The My Content tab: every page you own, with its type, publish status and how long since it was edited](https://raw.githubusercontent.com/SteveVaneeckhout/Our.Umbraco.ContentDashboard/main/docs/img/my-content.png)
+![The My Content tab: your pinned pages with Create child buttons, then every page you own, with its type, publish status and how long since it was edited](https://raw.githubusercontent.com/SteveVaneeckhout/Our.Umbraco.ContentDashboard/main/docs/img/my-content.png)
 
-*Every page you own, newest edits first. Administrators get the **Owner** filter as well, so they can
-look at anyone's list — or select rows and hand them over.*
+*The pages you pinned on top, then every page you own, newest edits first. Administrators get the
+**Owner** filter as well, so they can look at anyone's list — or select rows and hand them over.*
 
 ![The Scheduled tab: pending publish and unpublish dates, soonest first](https://raw.githubusercontent.com/SteveVaneeckhout/Our.Umbraco.ContentDashboard/main/docs/img/scheduled.png)
 
@@ -57,6 +57,12 @@ No configuration and nothing to register. Build, run, and open the Content secti
 | **Ownership** | administrators only | Every user who owns content, with counts, and a one-click hand-over of everything a departing editor owned. |
 
 Administrators also get an **Owner** filter on the first two tabs, so they can look at anyone's list.
+
+**Pinned pages.** Every editor can pin the pages they keep coming back to — a News overview they add
+articles under, say — whoever owns them. Pin from the page's actions menu in the content tree, with
+the pin in each My Content row, or select several rows and choose **Pin**. Pinned pages sit in their own box at the top of My Content,
+each with a **Create child** button that opens Umbraco's own create dialog. Pins are personal, and
+pinning never changes the page itself.
 
 ## What "owner" means
 

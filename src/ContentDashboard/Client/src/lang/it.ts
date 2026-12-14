@@ -49,6 +49,29 @@ const it: Translation<ContentDashboardLocalizations> = {
     statusPublished: "Pubblicato",
   },
 
+  contentDashboardPins: {
+    pin: "Fissa in I miei contenuti",
+    unpin: "Rimuovi da I miei contenuti",
+
+    headline: "Fissate",
+    description: "Le pagine a cui torni spesso. Fissa qualsiasi pagina dal suo menu delle azioni.",
+    createChild: "Crea pagina figlia",
+
+    pinnedMessage: "Fissata in I miei contenuti.",
+    unpinnedMessage: "Rimossa da I miei contenuti.",
+
+    pinSelected: "Fissa",
+    unpinSelected: "Rimuovi",
+    pinnedSelectedMessage: (count: number) => (count === 1 ? "1 pagina fissata." : `${count} pagine fissate.`),
+    unpinnedSelectedMessage: (count: number) => (count === 1 ? "1 pagina rimossa." : `${count} pagine rimosse.`),
+    limitReachedMessage: (count: number, max: number) =>
+      count === 1
+        ? `1 pagina non è stata fissata: puoi fissare al massimo ${max} pagine.`
+        : `${count} pagine non sono state fissate: puoi fissare al massimo ${max} pagine.`,
+    notPinnedMessage: (count: number) =>
+      count === 1 ? "Non è stato possibile fissare 1 pagina." : `Non è stato possibile fissare ${count} pagine.`,
+  },
+
   contentDashboardScheduled: {
     label: "Pianificati",
     description: "Pubblicazioni e annullamenti di pubblicazione in arrivo, i più vicini per primi",
